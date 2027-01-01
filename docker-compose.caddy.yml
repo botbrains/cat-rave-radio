@@ -1,0 +1,31 @@
+# Optional overlay: self-hosted HTTPS reverse proxy (Caddy) for the
+# Sonos developer-portal sandbox route — no Cloudflare, no tunnel service.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d
+#
+# Requirements:
+#   * DNS A record for your NAS hostname -> your home public IP
+#     (put that exact hostname in Caddyfile, replacing the placeholder)
+#   * Router forwards TCP 80 and 443 to the NAS
+#   * config.json has lan_base_url + smapi_token set (./update-nas.sh)
+# Caddy obtains/renews the Let's Encrypt certificate itself and only
+# proxies /smapi/* — status page, stream and controls stay LAN-only
+# (the station also refuses non-LAN clients for those paths itself).
+services:
+  caddy:
+    image: caddy:2
+    container_name: catrave-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - catrave-sonos
+
+volumes:
+  caddy-data:
+  caddy-config:

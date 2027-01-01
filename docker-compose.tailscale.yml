@@ -1,0 +1,30 @@
+# Tailscale on the UGREEN NAS (for the Funnel route in SONOS-S2.md).
+#
+#   1. Tailscale admin console -> Settings -> Keys -> Generate auth key
+#   2. echo 'TS_AUTHKEY=tskey-auth-...' > .env   (keep this file private)
+#   3. docker compose -f docker-compose.tailscale.yml up -d
+#   4. Admin console -> Machines: NAS appears as "your-nas";
+#      ... menu -> Disable key expiry
+#   5. Publish ONLY the SMAPI path to the internet:
+#      docker exec tailscale tailscale funnel --bg --https=443 \
+#        --set-path=/smapi http://127.0.0.1:8765/smapi
+#      docker exec tailscale tailscale funnel status
+#      -> endpoint: https://your-nas.your-tailnet.ts.net/smapi/<token>
+services:
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: tailscale
+    hostname: your-nas
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY:?put TS_AUTHKEY in .env first}
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_HOSTNAME=your-nas
+    volumes:
+      - ./tailscale-state:/var/lib/tailscale
+    restart: unless-stopped

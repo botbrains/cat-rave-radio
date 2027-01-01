@@ -1,0 +1,14 @@
+# Self-hosted HTTPS endpoint for the Sonos sandbox route (no Cloudflare).
+# Point your NAS hostname's DNS (A record) at your home public IP and
+# forward router ports 80+443 to the NAS. Caddy gets the certificate
+# automatically and exposes ONLY the token-guarded SMAPI path.
+# REPLACE with your real NAS hostname (DDNS name) before starting:
+YOUR-NAS-HOSTNAME.example.com {
+	@smapi path /smapi/*
+	handle @smapi {
+		reverse_proxy catrave-sonos:8765
+	}
+	handle {
+		respond "Not found" 404
+	}
+}

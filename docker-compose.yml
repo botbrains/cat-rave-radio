@@ -1,0 +1,20 @@
+# Cat Rave Radio on Donovan's NAS (Docker).
+#   docker compose up -d --build
+# Then get it playing via TuneIn / direct-play buttons / the Sonos
+# developer-portal sandbox (see SONOS-S2.md; customsd.htm is 403 on S2).
+# Keep it on your LAN — do not port-forward it.
+services:
+  catrave-sonos:
+    build: .
+    container_name: catrave-sonos
+    restart: unless-stopped
+    ports:
+      - "8765:8765"
+    volumes:
+      # Named volume: Docker seeds it with the right ownership, and the
+      # catalogue cache survives container rebuilds/restarts.
+      - catrave-data:/app/data
+      - ./config.json:/app/config.json:ro
+
+volumes:
+  catrave-data:
