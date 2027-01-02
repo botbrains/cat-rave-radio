@@ -6,7 +6,8 @@ RUN apt-get update \
  && pip install --no-cache-dir yt-dlp
 
 WORKDIR /app
-COPY catrave_sonos.py config.json logo.png ./
+COPY catrave_sonos.py config.json ./
+COPY sonos-assets/service-logo.svg ./sonos-assets/
 RUN useradd --create-home radio && mkdir -p /app/data && chown -R radio /app
 USER radio
 

@@ -52,7 +52,7 @@ public endpoint in route 3 exposes only the token-guarded SMAPI path).
 
 1. Unzip this folder onto the NAS (e.g. into a `docker/catrave-sonos-radio`
    shared folder). Keep `Dockerfile`, `docker-compose.yml`,
-   `catrave_sonos.py`, `config.json` and `logo.png` together.
+   `catrave_sonos.py` and `config.json` together (the logo is served from `sonos-assets/service-logo.svg`; a `logo.png` beside the script takes precedence if present).
 2. Start it, whichever way your NAS works:
    - **SSH / terminal (easiest):** `cd` into the folder, then
      `./install-nas.sh` — it builds, starts, health-checks the set

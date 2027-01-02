@@ -1487,11 +1487,15 @@ def make_handler(cfg, station: Station, smapi: SmapiService, filt: dict):
                     "smapi_endpoint": f"{self.base_url()}/smapi",
                     "stream": smapi.stream_url(self.base_url()),
                 })
-            if path == "/logo.png":
-                logo = Path(__file__).resolve().parent / "logo.png"
-                if logo.exists():
+            if path in ("/logo.png", "/logo.svg"):
+                here = Path(__file__).resolve().parent
+                logo = here / "logo.png"
+                if path == "/logo.png" and logo.exists():
                     return self.send_bytes(200, logo.read_bytes(), "image/png")
-                return self.send_json(404, {"error": "no logo.png"})
+                svg = here / "sonos-assets" / "service-logo.svg"
+                if svg.exists():
+                    return self.send_bytes(200, svg.read_bytes(), "image/svg+xml")
+                return self.send_json(404, {"error": "no logo"})
             if path in ("/smapi", "/wsdl") or path.startswith("/smapi/"):
                 return self.send_bytes(
                     200, b"Cat Rave Radio SMAPI endpoint. POST SOAP here.",
